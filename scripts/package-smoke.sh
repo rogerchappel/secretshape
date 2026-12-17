@@ -19,11 +19,29 @@ expected_package_files=(
   "package/examples/basic/secretshape.yaml"
   "package/examples/team-onboarding/.env.example"
   "package/examples/team-onboarding/secretshape.yaml"
+  "package/README.md"
+  "package/LICENSE"
+  "package/SECURITY.md"
+  "package/CHANGELOG.md"
+  "package/CONTRIBUTING.md"
+  "package/scripts/smoke.sh"
+)
+
+excluded_package_files=(
+  "package/.github/workflows/ci.yml"
+  "package/test/cli.test.js"
+  "package/node_modules/.package-lock.json"
 )
 
 package_files="$(tar -tzf "$package_tarball")"
 for expected_file in "${expected_package_files[@]}"; do
   grep -Fqx "$expected_file" <<< "$package_files"
+done
+for excluded_file in "${excluded_package_files[@]}"; do
+  if grep -Fqx "$excluded_file" <<< "$package_files"; then
+    echo "unexpected file in package: $excluded_file" >&2
+    exit 1
+  fi
 done
 
 consumer="$tmpdir/consumer"
