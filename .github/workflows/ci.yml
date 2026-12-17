@@ -54,4 +54,5 @@ jobs:
 
           test -f package.json
           npm ci
+          npm run release:readiness
           npm run release:check

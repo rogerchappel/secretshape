@@ -39,3 +39,15 @@ test('PR release dry run packs once and dry-runs publication of that artifact', 
     'dry run must exercise publication of the captured artifact',
   );
 });
+
+test('PR and main CI run repository release readiness before release checks', async () => {
+  const source = await workflow('ci.yml');
+  const readiness = source.indexOf('npm run release:readiness');
+  const releaseChecks = source.indexOf('npm run release:check');
+
+  assert.notEqual(readiness, -1, 'CI must invoke release readiness');
+  assert.notEqual(releaseChecks, -1, 'CI must invoke release checks');
+  assert.ok(readiness < releaseChecks, 'readiness must run before release checks');
+  assert.match(source, /pull_request:/);
+  assert.match(source, /branches:\s*\n\s+- main/);
+});
